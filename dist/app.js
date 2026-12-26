@@ -4,6 +4,7 @@ const $ = s => document.querySelector(s);
 // Formas SVG de los iconos reutilizados por las plantillas del panel.
 const paths={
  favorite:'<path d="m12 2.7 2.96 6.02 6.64.96-4.8 4.68 1.13 6.6L12 17.84l-5.93 3.12 1.13-6.6-4.8-4.68 6.64-.96Z"/>',
+ music:'<path d="M9 18V6l10-2v12M9 9l10-2"/><ellipse cx="6" cy="18" rx="3" ry="2"/><ellipse cx="16" cy="16" rx="3" ry="2"/>',
  hidden:'<path d="M3 3l18 18M10 5q7-1 12 7l-3 4M6 6l-4 6q6 10 15 6m-8-9a4 4 0 0 0 6 6"/>',
  search:'<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>',
  both:'<path d="M3 8h17l-4-4M21 16H4l4 4"/>',
@@ -213,15 +214,15 @@ function hours(){
  */
 function privacy(){return `<section class="panel settings"><h2>${icon('shield',24)} Tus datos en Pulso</h2>
  <p>${mode==='demo'?'Estás viendo un perfil ficticio.':mode==='mine'?'Estás usando tus registros manuales.':'El panel está desconectado.'} Esta versión funciona sin acceso a tu cuenta de Instagram.</p>
- <div><article><h3>Datos de actividad</h3><p>${localServer?'Gestiona tus favoritos desde Inicio. Se guardan en el servidor de este equipo y se comparten entre sus navegadores.':'Los favoritos de Historias se procesan en este navegador.'} Las métricas y las listas importadas se procesan en el navegador. Con el guardado activado se conservan las dos últimas listas de seguidores y los seguidos actuales. Abrir un perfil o el visor externo envía a ese sitio únicamente la cuenta que has elegido consultar, junto con los datos habituales de la conexión.</p></article><button class="btn" data-act="manage">Mis datos</button></div>
+ <div><article><h3>Datos de actividad</h3><p>Con el guardado activo, este navegador conserva tus métricas, las dos últimas listas de seguidores y tus seguidos actuales. ${localServer?'Los favoritos se comparten entre navegadores de este equipo.':'Los favoritos también se guardan aquí.'} Los visores externos reciben tu IP y el perfil que abres.</p></article><button class="btn" data-act="manage">Mis datos</button></div>
  <div><article><h3>Guardar en este dispositivo</h3><p>Si lo desactivas, se elimina la copia local y se desvincula la carpeta de exportaciones. Tus datos seguirán disponibles hasta cerrar o recargar esta página.</p></article><input aria-label="Guardar en este dispositivo" type="checkbox" id="remember" ${remember?'checked':''}></div>
- <div><article><h3>¿Quién vio tu perfil?</h3><p>Instagram muestra el total de visitas en las estadísticas disponibles. No proporciona los nombres de visitantes. Las vistas de historias, los comentarios y los me gusta solo identifican esas interacciones.</p></article><button data-act="metric" data-id="3" class="btn">Más información</button></div>
+ <div><article><h3>¿Quién vio tu perfil?</h3><p>Instagram solo ofrece visitas agregadas al perfil.</p></article><button data-act="metric" data-id="3" class="btn">Más información</button></div>
  <div><article><h3>Desconectar el panel</h3><p>Oculta la vista actual, desvincula la carpeta y conserva los registros guardados. No protege los datos con contraseña.</p></article><button class="btn" data-act="disconnect" ${mode==='off'?'disabled':''}>Desconectar</button></div>
  <div><article><h3>Borrar mis datos</h3><p>Elimina tus registros y preferencias de Pulso en este navegador.</p></article><button class="btn danger" data-act="erase">Borrar datos</button></div></section>`}
 /**
  * Presenta los registros diarios en una tabla y permite editarlos en el modo de datos propios.
  */
-function history(){
+function dailyHistory(){
  return `<section class="panel history"><h2>Registro diario</h2><div class="scroll"><table><thead><tr><th>Fecha</th><th>Seguidores</th><th>Ganados</th><th>Perdidos</th><th>Balance</th><th>Visitas</th>${mode==='mine'?'<th>Editar</th>':''}</tr></thead><tbody>${rows.slice().reverse().map(d=>`<tr><td>${fmt(d.date)}</td><td>${num(d.total)}</td><td>${num(d.gain)}</td><td>${num(d.loss)}</td><td>${signed(d.gain-d.loss)}</td><td>${num(d.visits)}</td>${mode==='mine'?`<td><button class="bare" aria-label="Editar ${fmt(d.date)}" data-act="daily" data-id="${d.date}">${icon('edit')}</button></td>`:''}</tr>`).join('')}</tbody></table></div></section>`;
 }
 /**
@@ -255,8 +256,10 @@ function navigation(){
  const link=k=>`<a href="#${k}" title="${tabs[k][1]}" ${(page===k||page==='tiktok'&&k==='historias')?'aria-current="page"':''}>${icon(tabs[k][0],19)}<span>${tabs[k][1]}</span></a>`;
  const label=mode==='demo'?'@sofiaviaja':mode==='mine'?'Mi cuenta':'Sin conexión';
  $('#quick').innerHTML=`<button data-act="search" aria-label="Buscar en Pulso">${icon('search',17)}<span>Buscar...</span><kbd>${/Mac|iPhone/.test(navigator.platform)?'⌘':'Ctrl'} K</kbd></button>`;
- $('nav').innerHTML='<small>Panel</small>'+['resumen','conexiones','historias','audiencia','contenido'].map(link).join('')+'<small>Sistema</small>'+link('privacidad');
- $('#sideWeek').innerHTML=mode==='off'?'':week();
+ const extraLinks=['audiencia','contenido','privacidad'].map(link).join('');
+ const savedLink=localServer?`<a href="/" title="Favoritos">${icon('favorite',19)}<span>Favoritos</span></a>`:'';
+ $('nav').innerHTML=`<small>Espacio de trabajo</small>${savedLink}${link('historias')}${link('conexiones')}<small>Análisis</small>${link('resumen')}<div class="navDesktop">${extraLinks}</div><details class="navMore"><summary>${icon('extra',18)}<span>Más</span></summary><div>${extraLinks}</div></details>`;
+ $('#sideWeek').innerHTML=mode!=='off'&&['resumen','audiencia','contenido'].includes(page)?week():'';
  $('#account').innerHTML=`
  <button class="bare bell ${unread?'unread':''}" title="Alertas" data-act="alerts" aria-label="Alertas${unread?', hay novedades':''}">${icon('bell')}</button>
  <div class="theme">${['Claro','Oscuro'].map((name,i)=>`<button class="bare" data-act="theme" data-id="${i?'dark':'light'}" aria-pressed="${dark===!!i}" aria-label="Modo ${name.toLowerCase()}" title="Modo ${name.toLowerCase()}">${icon(i?'moon':'sun')}</button>`).join('')}</div>
@@ -313,12 +316,13 @@ function render(){
  const home=page==='resumen',aud=page==='audiencia',priv=page==='privacidad',social=page==='conexiones',viewer=page==='historias'||page==='tiktok',active=mode!=='off'&&!priv&&!viewer&&!social;
  const fromLists=mode==='mine'&&data.connections&&!rows.length&&(home||aud);
  if(!social||mode==='off')results={};
- $('#main').innerHTML=`<div class="title"><div><h1>${tabs[page][1]}</h1>${active?`<p>${fmt(day(1-period,end+'T12:00'),{day:'numeric',month:'long'})} – ${fmt(end,{day:'numeric',month:'long',year:'numeric'})}</p>`:''}</div>
+ $('#main').innerHTML=`<div class="title"><div><h1>${viewer?'Historias':tabs[page][1]}</h1>${active?`<p>${mode==='demo'?'Datos de ejemplo · ':''}${fmt(day(1-period,end+'T12:00'),{day:'numeric',month:'long'})} – ${fmt(end,{day:'numeric',month:'long',year:'numeric'})}</p>`:''}</div>
+ ${social&&localServer?'<a class="btn" href="/#comparar">Comparar listas</a>':''}
  ${active?`<div class="actions">${select('Período','period',{7:'Últimos 7 días',30:'Últimos 30 días',90:'Últimos 90 días'},period)}<button class="btn primary" data-act="export" ${!rows.length&&!posts.length?'disabled':''}>${icon('save',18)}Exportar</button></div>`:''}</div>
  ${active&&mode==='mine'?`<div class="entry"><span>${fromLists?'Cifras de tus listas importadas · sin registros diarios en este período':`${rows.length} de ${period} días registrados · ${posts.length} contenidos`}</span><button class="btn" data-act="daily">${icon('add')} Registrar día</button><button class="btn" data-act="create">${icon('add')} Agregar contenido</button></div>`:''}
  ${priv?privacy():viewer?storyNetworks():social&&mode!=='off'?connections():mode==='off'?'<section class="panel off"><h2>Panel desconectado</h2><button class="btn primary" data-act="manage">Elegir vista</button></section>':`
  ${home||aud?(fromLists?listCards():cards())+`<div class="analysis">${graph()}</div><div class="mobileWeek">${week()}</div>`+(home?accessRow():''):''}
- ${aud?history():`<div class="columns ${home?'':'full'}">${gallery(!home)}${hours()}</div>`}`}`;
+ ${aud?dailyHistory():`<div class="columns ${home?'':'full'}">${gallery(!home)}${hours()}</div>`}`}`;
  if($('#matches')){batch=50;matches()}
  draw();motion(previousPage,previousValues);
 }
@@ -394,7 +398,7 @@ document.addEventListener('click',e=>{
  case 'jump':modal.close();if(id){relation=id;if(page==='conexiones')render()}break;
  case 'search':searchPanel();break;
  case 'close':modal.close();break;
- case 'manage':dialog('Cuenta y privacidad',`<div class="accountView"><div><p>Explora la demo o registra las cifras que ves en Instagram. Tus datos se mantienen separados de los ejemplos.</p>${cta('mine','Usar mis datos','primary')}${cta('import','Importar seguidores y seguidos')}${cta('demo','Ver cuenta demo')}${mode!=='off'?cta('weekly','Resumen semanal'):''}<a class="privacy-link" href="#privacidad" data-act="close">Privacidad y almacenamiento</a></div>${landscape}</div>`);break;
+ case 'manage':dialog('Cuenta y privacidad',`<div class="accountView"><div><p>Elige los datos que quieres ver.</p>${cta('mine','Usar mis datos','primary')}${cta('import','Importar seguidores y seguidos')}${cta('demo','Ver cuenta demo')}${mode!=='off'?cta('weekly','Resumen semanal'):''}<a class="privacy-link" href="#privacidad" data-act="close">Privacidad y almacenamiento</a></div>${landscape}</div>`);break;
  case 'mine':case 'demo':case 'disconnect':if(act==='disconnect')stopSync();mode=act==='disconnect'?'off':act;filter='all';read='';location.hash='resumen';finish();if(mode==='mine')checkDirectory();break;
  case 'erase':dialog('¿Borrar tus datos de Pulso?',`<p>Se eliminarán ${data.days.length} registros diarios, ${data.posts.length} contenidos, tus listas importadas y las preferencias de este navegador. ${localServer?'Los favoritos del equipo se eliminan desde Inicio.':'También se quitarán los favoritos.'} Esta acción es irreversible.</p>${cta('confirm','Borrar definitivamente','danger')}${cta('close','Cancelar')}`);break;
  case 'confirm':ttCurrent='';stopSync();data=localServer?{...empty(),storyFavorites:data.storyFavorites,tiktok:data.tiktok}:empty();mode='off';read='';remember=false;setTheme('light');finish('Datos eliminados de Pulso');break;

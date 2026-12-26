@@ -1,0 +1,109 @@
+/* Sistema visual compartido por React y el panel estático. Los componentes heredan
+   colores semánticos para conservar contraste cuando cambia el tema. */
+:root {
+  --rail: clamp(208px, 17vw, 250px);
+  --canvas: #f3f3ef; --sidebar: #eaece7; --panel: #fcfcfa;
+  --border: #d5d9d2; --ink: #20231f; --sub: #434840; --text: #60665e;
+  --edge: color-mix(in srgb, var(--border) 78%, transparent);
+  --round: 18px;
+}
+:root[data-theme=dark] {
+  --canvas: #101211; --sidebar: #0c0e0d; --panel: #191c1a;
+  --bg: #212522; --ink: #f1f3ef; --sub: #c2c8c1; --text: #a1a9a1;
+  --border: #323833; --grid: #2b302c; --accent: #e9eee7;
+  --gain: #8ad6b3; --loss: #c58f8c; --bad: #f09f9f;
+}
+header {border-right: 1px solid var(--edge)}
+main.wrap {border-radius: 0; padding: clamp(24px,3vw,50px); gap: 20px; background: var(--canvas)}
+.top {padding: 29px 16px 18px}
+.brandRow {margin: 0 8px 26px}
+.brand {gap: 10px; font-size: 1.5rem; font-weight: 620; letter-spacing: -.065em}
+nav small {font-size: .69rem; letter-spacing: .055em; font-weight: 540}
+nav a {min-height: 40px; font-size: .88rem}
+nav a[aria-current] {background: var(--bg); box-shadow: inset 0 0 0 1px var(--edge)}
+.navDesktop {display: grid; gap: 3px}
+.navMore {display: none}
+.title {margin: 0 0 4px; min-height: 39px}
+.title h1 {font-size: clamp(1.45rem,2.2vw,2.05rem); font-weight: 540; letter-spacing: -.055em}
+.panel, .shortcuts, dialog, .week, #storyResult:not(:empty) {border: 1px solid var(--edge); border-radius: var(--round)}
+.panel, .shortcuts, .week {background: linear-gradient(135deg,color-mix(in srgb,var(--panel) 96%,var(--ink)),var(--panel) 58%)}
+.btn, .accountView .btn, .select select {border-radius: 999px}
+.btn svg {width: 16px; height: 16px}
+dialog {box-shadow: 0 24px 80px #0006}
+dialog::backdrop {background: #070908a6; backdrop-filter: blur(6px)}
+.kpi strong, #chartTotal {font-variant-numeric: tabular-nums}
+.kpi strong {font-size: clamp(1.65rem,2.6vw,2.45rem)}
+/* El relieve se dibuja una vez en una imagen local. El degradado mantiene legible
+   el buscador tanto con tema claro como con tema oscuro. */
+.studioHero {
+  position: relative; isolation: isolate; overflow: hidden; display: grid; align-items: center;
+  min-height: clamp(252px,23vw,340px); padding: clamp(24px,4vw,58px); border-radius: 22px;
+  border: 1px solid #424943; background: #171a18; color: #f4f6f1;
+}
+.studioHero::before {
+  content: ""; position: absolute; z-index: -1; inset: 0; pointer-events: none;
+  background: linear-gradient(90deg,#171a18 30%,#171a18ea 42%,#171a1866 58%,transparent 79%),
+    url('./pulse-field.webp') right center / auto 144% no-repeat;
+}
+.heroBody {min-width: 0; width: min(100%, 510px)}
+.heroBody h2 {margin: 16px 0 22px; font-size: clamp(2.1rem,4.2vw,4.3rem); font-weight: 490; letter-spacing: -.043em; line-height: 1.03}
+.heroBody .networks {
+  display: inline-flex; gap: 2px; padding: 3px; margin: 0; border: 1px solid #515852;
+  border-radius: 99px; background: #171a18cd;
+}
+.heroBody .networks :is(a,button) {
+  display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 99px;
+  font-size: .78rem; font-weight: 550; color: #c6cdc6;
+}
+.heroBody .networks :is([aria-pressed=true],[aria-current]) {background: #e8eee6; color: #18201a}
+.heroBody .networks svg {width: 14px; height: 14px}
+.heroSearch, #storyForm>.heroSearch {
+  width: 100%; max-width: 450px; min-width: 0; display: flex; align-items: center; gap: 9px;
+  border-radius: 14px; border: 1px solid #606760; padding: 5px 5px 5px 15px;
+  color: #bac4ba; background: #141815eb; backdrop-filter: blur(10px);
+}
+.heroSearch:focus-within {outline: 2px solid #bdcebc; outline-offset: 2px}
+.heroSearch input, #storyForm .heroSearch input {background: transparent; border: 0; outline: none; padding: 10px 0; min-width: 0; flex: 1; font: inherit; color: #f6f8f3}
+.heroSearch input::placeholder {color: #b1b9b1}
+.heroSearch .primary {color: #171c17; background: #edf1e9; border-color: transparent; border-radius: 10px; min-height: 40px}
+.heroSearch>svg {width: 17px; height: 17px}
+#storyError:not(:empty) {display: block; color: #ffc3be; margin-top: 10px}
+#storyResult:empty, #storyError:empty {display: none}
+#storyResult:not(:empty), #favorites, .ttList {margin: 0; max-width: none; width: 100%; padding: clamp(18px,2vw,30px); background: var(--panel)}
+#storyResult .storyRow, #storyResult .ttRow {padding-top: 0}
+#storyResult .storyRow {padding-bottom: 0}
+#ttList h2, #favorites h2, .collection h2 {font-size: 1.12rem; letter-spacing: -.04em}
+.count {display: inline-block; vertical-align: middle; padding: 2px 8px; margin-left: 4px; font-size: .75rem; color: var(--sub); background: var(--bg); border-radius: 20px; letter-spacing: 0}
+.viewerHelp {justify-self: start; max-width: 64ch; color: var(--text); font-size: .84rem}
+.viewerHelp summary {cursor: pointer; width: fit-content}
+.viewerHelp svg {margin-inline: 3px}
+.viewerHelp p {margin: 10px 0 0}
+@media(max-width:900px) {
+  header {border: 0; border-bottom: 1px solid var(--edge)}
+  .top {padding: 13px 5%} .brandRow {margin: 0 auto 0 0}
+  main.wrap {padding: 22px 4.5% calc(99px + env(safe-area-inset-bottom)); gap: 15px}
+  nav {display: flex; justify-content: space-around; align-items: stretch; flex-direction: row;
+    inset: auto 3% calc(8px + env(safe-area-inset-bottom)); border: 1px solid var(--border); border-radius: 19px;
+    background: color-mix(in srgb,var(--sidebar) 94%,transparent); backdrop-filter: blur(14px); padding: 4px; box-shadow: 0 6px 24px #0003}
+  nav>a, .navMore {flex: 1; min-width: 0}
+  nav a, .navMore summary {font-size: .7rem; padding: 8px 2px; gap: 4px}
+  .navDesktop {display: none}
+  .navMore {display: block; position: relative}
+  .navMore summary {cursor: pointer; display: flex; align-items: center; flex-direction: column; color: var(--sub); font-weight: 480}
+  .navMore summary::-webkit-details-marker {display: none}
+  .navMore>div {position: absolute; right: 0; bottom: calc(100% + 12px); width: 158px; padding: 5px; border: 1px solid var(--border); border-radius: 14px; background: var(--panel); box-shadow: 0 10px 40px #0003}
+  .navMore a {flex-direction: row; justify-content: start; gap: 10px; padding: 10px; font-size: .86rem}
+  .title {flex-direction: row; align-items: center; gap: 8px}
+}
+@media(max-width:580px) {
+  .studioHero {min-height: 238px; padding: 20px; border-radius: 16px}
+  .studioHero::before {background-position: center,right -45px top -21px; background-size: auto,auto 94%; opacity: .85}
+  .heroBody h2 {font-size: clamp(2rem,8vw,2.7rem); margin: 20px 0}
+  .title h1 {font-size: 1.5rem}
+  .title .actions {flex-wrap: wrap}
+  .heroSearch .btn {padding: 0 12px}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .studioHero .heroBody {animation: studioAppear .38s ease-out both}
+  @keyframes studioAppear {from {opacity: 0; transform: translateY(5px)}}
+}

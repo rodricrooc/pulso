@@ -22,20 +22,25 @@ function ttSaved(){
  */
 function ttFavorites(){
  const list=ttSaved();
- return `<h2>Favoritos de TikTok</h2>${list.length?list.map(h=>`<div class="ttRow"><button data-tt="open" data-name="${h}">@${h}</button><button class="btn" data-tt="remove" data-name="${h}" aria-label="Quitar @${h} de favoritos">Quitar</button></div>`).join(''):'<p>Guarda perfiles para volver a consultarlos con un toque.</p>'}`;
+ return `<h2>Cuentas guardadas <span class="count">${list.length}</span></h2>${list.length?list.map(h=>`<div class="ttRow"><button data-tt="open" data-name="${h}">@${h}</button><button class="btn" data-tt="remove" data-name="${h}" aria-label="Quitar @${h} de favoritos">Quitar</button></div>`).join(''):'<p>Guarda una cuenta desde su perfil.</p>'}`;
 }
 /**
  * Construye las pestañas de redes y muestra el buscador correspondiente a la ruta actual.
  */
 function storyNetworks(){
  const tik=page==='tiktok';
- return `<div class="networks"><a href="#historias" ${!tik?'aria-current="page"':''}>${icon('insta',17)} Instagram</a><a href="#tiktok" ${tik?'aria-current="page"':''}><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 2h3a5 5 0 0 0 5 5v4a9 9 0 0 1-5-1.5V16a7 7 0 1 1-8-6.9v4.1A3 3 0 1 0 13 16V2z"/></svg>TikTok</a></div>`+(tik?`<section class="storyHero"><div>
- <h2>Historias y perfiles de TikTok</h2>
- <p>Busca una cuenta para consultar sus historias, seguidores, seguidos, me gusta y videos recientes.</p>
- <form id="storyForm" autocomplete="off"><div>${icon('search',20)}<input name="user" value="${ttCurrent?'@'+ttCurrent:''}" aria-label="Usuario de TikTok" placeholder="@usuario o enlace de perfil" maxlength="500" required autocapitalize="none" spellcheck="false"><button class="btn primary">Buscar ${icon('arrow',17)}</button></div><span role="alert" id="storyError"></span></form>
- <div id="storyResult" aria-live="polite">${ttCurrent?ttResult(ttCurrent):''}</div>
- <small>La búsqueda se prepara en tu navegador. Al abrir un servicio o cargar la ficha, ese sitio recibe tu IP y puede registrar la consulta. Nunca introduzcas tu contraseña en el visor externo.</small>
- </div></section><section class="panel ttList" id="ttList">${ttFavorites()}</section>`:stories());
+ const red=tik?'TikTok':'Instagram';
+ const item=(href,label,glyph,active)=>`<a href="#${href}" ${active?'aria-current="page"':''}>${icon(glyph,16)}${label}</a>`;
+ // Las dos redes comparten el buscador. Solo el envío decide cómo validar al usuario.
+ return `<section class="studioHero"><div class="heroBody">
+ <div class="networks" aria-label="Red del perfil">${item('historias','Instagram','insta',!tik)}${item('tiktok','TikTok','music',tik)}</div>
+ <h2>Explorar historias</h2>
+ <form id="storyForm" autocomplete="off"><div class="heroSearch">${icon('search',18)}<input name="user" value="${tik&&ttCurrent?'@'+esc(ttCurrent):''}" aria-label="Usuario público de ${red}" placeholder="@usuario o enlace" maxlength="500" required autocapitalize="none" spellcheck="false"><button class="btn primary">Buscar ${icon('arrow',16)}</button></div><span role="alert" id="storyError"></span></form>
+ </div></section>
+ <div id="storyResult" aria-live="polite">${tik&&ttCurrent?ttResult(ttCurrent):''}</div>
+ ${tik?`<section class="panel ttList" id="ttList">${ttFavorites()}</section>`:`<section class="panel" id="favorites" aria-label="Favoritos de historias">${favoriteList()}</section>`}
+ <details class="viewerHelp"><summary>${icon('shield',16)} Privacidad del visor</summary>
+ <p>Solo perfiles públicos. Al abrir contenido, el proveedor recibe tu IP y el usuario consultado. El anonimato no está garantizado. No introduzcas contraseñas.</p></details>`;
 }
 /**
  * Muestra los controles para una cuenta de TikTok. Abrir el visor es una acción separada de buscar.
@@ -44,7 +49,7 @@ function ttResult(h){
  const saved=ttSaved().includes(h);
  return `<div class="ttRow"><strong>@${h}</strong><button class="btn" data-tt="toggle" aria-pressed="${saved}">${icon('favorite',16)} ${saved?'Guardado':'Guardar'}</button></div>
  <div class="ttActions"><button class="btn primary" data-view="tt" data-name="${h}">Ver contenido</button><button class="btn" data-tt="stats">Ver estadísticas</button><button class="btn" data-act="saveStory" data-id="${h}">Descargar</button></div>
- <small>Historias, destacadas y publicaciones públicas según disponibilidad. Los visores reciben tu IP y el usuario consultado. El anonimato no está garantizado.</small>
+
  <div id="ttStats"></div>`;
 }
 /**

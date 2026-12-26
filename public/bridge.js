@@ -2,7 +2,6 @@
 const localHome = document.querySelector('.brand')
 localHome.href = '/'
 localHome.title = 'Volver a favoritos'
-localHome.querySelector('span').textContent = 'Pulso ↗'
 // ready distingue carga y lista vacía. saving bloquea cambios simultáneos.
 let records = []
 let ready = false
@@ -73,6 +72,13 @@ window.addEventListener('pageshow', async () => {
   await loadFavorites()
   const requested = new URLSearchParams(location.search).get('user')
   if (!requested || !$('#storyForm')) return
+  // Un enlace compartido conserva su red aunque se haya cambiado la pestaña.
+  const red = requested.match(/^(?:https?:\/\/)?(?:(?:www|m)\.)?(instagram|tiktok)\.com\//i)?.[1]?.toLowerCase()
+  const target = red === 'instagram' ? 'historias' : red
+  if (target && target !== page) {
+    window.history.replaceState(null, '', location.pathname + '#' + target)
+    render()
+  }
   $('#storyForm input').value = requested
   $('#storyForm').requestSubmit()
   window.history.replaceState(null, '', location.pathname + location.hash)

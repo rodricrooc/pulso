@@ -2,7 +2,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { ArrowUpRight, Star, Plus, UsersRound, LayoutGrid, Search, Trash2, CirclePlay, ArrowRight, Check } from 'lucide-react'
+import { ArrowUpRight, Star, Plus, UsersRound, LayoutGrid, Search, Trash2, CirclePlay, ArrowRight, Camera, Music2, ChartNoAxesColumn, Image as ImageIcon, Shield, Ellipsis } from 'lucide-react'
 
 const networks = { instagram: 'Instagram', tiktok: 'TikTok' }
 const panel = '/panel/index.html'
@@ -43,6 +43,7 @@ function Favorites() {
   const [query, setQuery] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [adding, setAdding] = useState(false)
   const [removed, setRemoved] = useState(null)
 
   // Consulta al montar y restaurar. La limpieza evita suscripciones duplicadas.
@@ -93,30 +94,33 @@ function Favorites() {
   const visible = items?.filter(item => (filter === 'all' || item.network === filter) &&
     item.username.includes(query.trim().replace(/^@/, '').toLowerCase()))
   return <>
-    <form className="card add" onSubmit={async e => {
+    <section className="panel collection">
+    <div className="heading"><h2>Cuentas guardadas <span className="count">{items?.length ?? '…'}</span></h2>
+      <button className="btn" aria-expanded={adding} onClick={()=>setAdding(value=>!value)}><Plus/>{adding?'Cerrar':'Añadir'}</button></div>
+    {adding && <form className="add" onSubmit={async e => {
       e.preventDefault()
       const input = e.currentTarget.elements.username
-      if (await change({ network, username: input.value.trim() })) input.value = ''
+      if (await change({ network, username: input.value.trim() })) setAdding(false)
     }}>
       <label>Red social<select value={network} onChange={e => setNetwork(e.target.value)}>
         {Object.entries(networks).map(([id, name]) => <option key={id} value={id}>{name}</option>)}
       </select></label>
       <label>Nombre de usuario<input name="username" autoCapitalize="none" autoComplete="off" required maxLength={31} placeholder="@usuario" /></label>
       <button className="primary" disabled={busy || !items}><Plus/> Guardar</button>
-    </form>
+    </form>}
     {error && <p role="alert">{error}</p>}
     {removed && <div className="undo" role="status">Quitaste a @{removed.username} de {networks[removed.network]}.
       <button disabled={busy} onClick={() => change(removed)}>Deshacer</button></div>}
-    <div className="tools">
+    {items?.length > 0 && <div className="tools filters">
       <div className="tabs">{Object.entries({all:'Todas', ...networks}).map(([id, title]) =>
         <button key={id} aria-pressed={filter === id} onClick={() => setFilter(id)}>{title}
           <span>{items?.filter(item => id === 'all' || item.network === id).length ?? '–'}</span></button>)}</div>
       <label className="search"><Search/><input type="search" aria-label="Buscar favoritos" value={query} onChange={e => setQuery(e.target.value)} placeholder="Buscar en favoritos"/></label>
-    </div>
+    </div>}
     {/* El id de SQLite identifica cada fila y su operación de eliminación. */}
     <section className="card list" aria-label="Cuentas guardadas">
-      {!visible?.length && <div className="empty"><Star/><h2>{!items ? (error ? 'Lista no disponible' : 'Cargando…') : items.length ? 'Sin coincidencias' : 'Tu primera cuenta'}</h2>
-        <p>{items && (items.length ? 'Prueba con otro nombre o red social.' : 'Guarda un usuario para abrir sus historias y publicaciones desde aquí.')}</p></div>}
+      {!visible?.length && <div className="empty"><Star/><h2>{!items ? (error ? 'Lista no disponible' : 'Cargando…') : items.length ? 'Sin coincidencias' : 'Aún no tienes favoritos'}</h2>
+        <p>{items && (items.length ? 'Prueba con otro nombre o red social.' : 'Añade una cuenta o toca la estrella en su perfil.')}</p></div>}
       {visible?.map(item => <article key={item.id}>
         <span className="avatar">{item.username[0].toUpperCase()}</span>
         <div className="name"><b>@{item.username}</b><small>{networks[item.network]}</small></div>
@@ -124,7 +128,7 @@ function Favorites() {
         <button className="remove" disabled={busy} aria-label={'Quitar @'+item.username+' de '+networks[item.network]} onClick={() => change(item,true)}><Trash2/></button>
       </article>)}
     </section>
-    <footer>Los favoritos se guardan en este equipo. Pulso no comprueba si el usuario existe.</footer>
+    </section>
   </>
 }
 
@@ -150,7 +154,7 @@ function Compare() {
     finally { setBusy(false) }
   }
   return <>
-    <form className="card compare" onSubmit={compare} onChange={() => setResult(null)}>
+    <form className="panel compareForm" onSubmit={compare} onChange={() => setResult(null)}>
       <fieldset disabled={busy}>
         <label>Seguidores anteriores<textarea name="before" placeholder="@luna, @sol" required/></label>
         <label>Seguidores actuales<textarea name="after" placeholder="@sol, @mar" required/></label>
@@ -163,59 +167,72 @@ function Compare() {
     {result && <section aria-live="polite">
       <p>{result.total} seguidores actuales. Un cambio de nombre o una cuenta desactivada también pueden aparecer como baja.</p>
       <div className="results">{Object.entries({lost:'Posibles bajas',gained:'Nuevos seguidores',oneWay:'No te siguen de vuelta'}).map(([key,title]) =>
-        result[key] && <div className="card" key={key}><h2>{title} · {result[key].length}</h2>
+        result[key] && <div className="panel" key={key}><h2>{title} · {result[key].length}</h2>
           {result[key].map(name => <a key={name} href={profile('instagram',name)}>@{name} <ArrowUpRight/></a>)}</div>)}</div>
     </section>}
     <footer><a href={panel+'#conexiones'}>Comparar archivos de Instagram <ArrowUpRight/></a></footer>
   </>
 }
 
-/**
- * Componente principal de la página. Decide entre Favoritos y Comparar sin cambiar de ruta.
- * Los enlaces a Resumen e Historias llevan al panel conservado durante la migración.
- */
 
-/**
- * Busca un usuario exacto sin tener que guardarlo como favorito.
- * La pantalla de destino valida y normaliza la entrada según la red seleccionada.
- */
+/** La red elegida acompaña al nombre hasta el visor. Un enlace completo identifica su propia red. */
 function ProfileSearch() {
   const [network, setNetwork] = useState('instagram')
-  return <section className="card profileSearch" aria-label="Buscar perfiles">
-    <h2>Buscar perfiles</h2>
-    <form className="add" onSubmit={event => {
-      event.preventDefault()
-      window.location.assign(profile(network, event.currentTarget.elements.profile.value.trim()))
-    }}>
-      <label>Buscar en<select value={network} onChange={event => setNetwork(event.target.value)}>
-        {Object.entries(networks).map(([value, title]) => <option key={value} value={value}>{title}</option>)}
-      </select></label>
-      <label>Usuario o enlace del perfil<input name="profile" required maxLength={500} placeholder="@usuario o enlace de perfil" autoCapitalize="none" spellCheck={false}/></label>
-      <button className="primary"><Search/> Buscar perfil</button>
-    </form>
-    <small>Busca por usuario exacto. El contenido público depende de la disponibilidad del visor.</small>
+  function submit(event) {
+    event.preventDefault()
+    const raw = event.currentTarget.elements.profile.value.trim()
+    if (!raw) return
+    const url = raw.match(/^(?:https?:\/\/)?(?:(?:www|m)\.)?(instagram|tiktok)\.com\//i)
+    window.location.assign(profile(url ? url[1].toLowerCase() : network, raw))
+  }
+  return <section className="studioHero">
+    <div className="heroBody">
+      <div className="networks" role="group" aria-label="Red del perfil">{Object.entries(networks).map(([id,title]) =>
+        <button key={id} aria-pressed={network===id} onClick={()=>setNetwork(id)}>{id==='instagram'?<Camera/>:<Music2/>}{title}</button>)}</div>
+      <h2>Buscar perfiles</h2>
+      <form className="heroSearch" onSubmit={submit}>
+        <Search aria-hidden="true"/><input name="profile" aria-label="Usuario o enlace del perfil" placeholder="@usuario o enlace" required pattern=".*\S.*" maxLength={500} autoCapitalize="none" spellCheck={false}/>
+        <button className="btn primary">Buscar <ArrowRight/></button>
+      </form>
+    </div>
   </section>
+}
+
+const destinations = [
+  ['/', 'Favoritos', Star], [panel+'#historias','Historias',CirclePlay],
+  [panel+'#conexiones','Conexiones',UsersRound], [panel+'#resumen','Resumen',LayoutGrid],
+  [panel+'#audiencia','Audiencia',ChartNoAxesColumn], [panel+'#contenido','Contenido',ImageIcon],
+  [panel+'#privacidad','Privacidad',Shield]
+]
+
+/** El menú secundario conserva toda la navegación en teléfonos, sin encoger los iconos. */
+function Sidebar({compare}) {
+  function link([href,label,Icon]) {
+    return <a key={href} href={href} aria-current={href==='/'&&!compare?'page':undefined}><Icon/><span>{label}</span></a>
+  }
+  return <header><div className="top">
+    <div className="brandRow"><a className="brand" href="/"><img src="/panel/pulso.svg" alt="" width="29" height="29"/>Pulso</a></div>
+    <nav aria-label="Principal"><small>Espacio de trabajo</small>{destinations.slice(0,3).map(link)}
+      <small>Análisis</small>{destinations.slice(3,4).map(link)}
+      <div className="navDesktop">{destinations.slice(4).map(link)}</div>
+      <details className="navMore"><summary><Ellipsis/><span>Más</span></summary><div>{destinations.slice(4).map(link)}</div></details>
+    </nav>
+  </div></header>
 }
 
 export default function Home() {
   const [compare, setCompare] = useState(false)
-  return <>
-    <header><nav>
-      <a className="brand" href="/"><img alt="" width="32" height="32" src="/panel/pulso.svg"/>Pulso</a>
-      <a href={panel+'#resumen'}><LayoutGrid/>Resumen</a>
-      <button aria-pressed={!compare} onClick={() => setCompare(false)}><Star/>Favoritos</button>
-      <button aria-pressed={compare} onClick={() => setCompare(true)}><UsersRound/>Comparar</button>
-      <a href={panel+'#historias'}><CirclePlay/>Historias</a>
-    </nav></header>
-    <main>
-      <div className="intro">
-        <div className="dots" aria-hidden="true">{Array.from({length:30},(_,i) =>
-          <i key={i} style={{transform:'translateY('+Math.round(Math.sin(i/5)*17)+'px) rotate('+(i-15)*1.3+'deg)'}}/>)}</div>
-        <small><Check/> Espacio local</small>
-        <h1>{compare ? 'Comparar seguidores' : 'Mis favoritos'}</h1>
-        <p>{compare ? 'Descubre qué cambió entre dos listas de Instagram.' : 'Instagram y TikTok en una sola lista.'}</p>
-      </div>
-      {compare ? <Compare/> : <><ProfileSearch/><Favorites/></>}
-    </main>
-  </>
+  useEffect(() => {
+    // El fragmento permite compartir la comparación y volver con el botón Atrás.
+    const syncView = () => setCompare(window.location.hash === '#comparar')
+    syncView()
+    try { document.documentElement.dataset.theme = localStorage.getItem('pulso.noir.theme') || 'dark' } catch {}
+    window.addEventListener('hashchange',syncView)
+    return () => window.removeEventListener('hashchange',syncView)
+  }, [])
+  return <><Sidebar compare={compare}/><main className="wrap workspaceHome">
+    <div className="title"><h1>{compare?'Comparar seguidores':'Favoritos'}</h1>
+      <a className="btn" href={compare?'#favoritos':'#comparar'}>{compare?<Star/>:<UsersRound/>}{compare?'Favoritos':'Comparar listas'}</a></div>
+    {compare ? <Compare/> : <><ProfileSearch/><Favorites/></>}
+  </main></>
 }

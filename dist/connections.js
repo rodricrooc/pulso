@@ -269,8 +269,8 @@ function connections(){
  results=diffLists(lists?.previous,lists?.current);
  const stamp=d=>fmt(d,{day:'numeric',month:'short',year:'numeric'});
  return `<section class="panel connections">
- <div class="heading"><div><h2>${demoMode?'Ejemplo de comparación':lists?'Última comparación':'Empieza con tu lista de seguidores'}</h2>
- <p>${demoMode?'Muestra ficticia de dos listas. Importa las tuyas para ver perfiles reales.':lists?`${lists.previous?stamp(lists.previous.date)+' → ':''}${stamp(lists.current.date)} · ${num(lists.current.followers.length)} ${lists.current.followers.length===1?'seguidor':'seguidores'}`:'Pega tus listas o elige el ZIP de Instagram. Los nombres se procesan en este navegador.'}</p></div>
+ <div class="heading"><div><h2>${demoMode?'Ejemplo de comparación':lists?'Última comparación':'Listas de seguidores'}</h2>
+ <p>${demoMode?'Datos de ejemplo · dos listas de seguidores':lists?`${lists.previous?stamp(lists.previous.date)+' → ':''}${stamp(lists.current.date)} · ${num(lists.current.followers.length)} ${lists.current.followers.length===1?'seguidor':'seguidores'}`:'Pega tus listas o elige el ZIP de Instagram. Los nombres se procesan en este navegador.'}</p></div>
  <button class="btn primary" data-act="import">${icon('add')}${data.connections?'Actualizar listas':'Importar listas'}</button></div>
  ${syncPanel()}
  <div class="categories">${Object.entries(categories).map(([key,label],i)=>`<button data-act="relation" data-id="${key}" aria-pressed="${key===relation}">${icon(['loss','oneway','gain','both','people'][i])}<span>${label}</span><b>${num(results[key]?.length)}</b></button>`).join('')}</div>
@@ -290,8 +290,8 @@ function matches(){
  }
  const q=$('#lookup').value.toLowerCase().trim().replace(/^@/,'');
  const users=list.filter(h=>h.includes(q));
- target.innerHTML=users.slice(0,batch).map((h,i)=>`<div class="person">
- <span class="portrait">${mode==='demo'?`<img src="${1+i%12}.jpg" alt="">`:esc(h.slice(0,2).toUpperCase())}</span><b>@${esc(h)}</b>
+ target.innerHTML=users.slice(0,batch).map(h=>`<div class="person">
+ <span class="portrait">${esc(h.slice(0,2).toUpperCase())}</span><b>@${esc(h)}</b>
  ${mode==='demo'?'<small>Ejemplo</small>':`${favoriteButton(h)}<a class="btn" target="_blank" rel="noopener noreferrer" href="https://www.instagram.com/${encodeURIComponent(h)}/">Ver perfil ${icon('up',15)}</a>`}</div>`).join('')||blank(q?'Ningún usuario coincide con la búsqueda.':'No hay cuentas en este grupo.');
  if(users.length>batch)target.innerHTML+=`<button class="btn wide" data-act="more">Mostrar más · ${num(users.length-batch)} restantes</button>`;
 }
@@ -339,7 +339,7 @@ function favoriteButton(h){
 function storyRow(h){
  return `<div class="storyRow">${favoriteButton(h)}<strong>@${esc(h)}</strong>
  <div><button type="button" class="btn" data-act="storyAlerts" data-id="${esc(h)}" aria-label="Configurar avisos de @${esc(h)}">${icon('bell',16)}Avisos</button>
- <button class="btn" data-view="ig" data-name="${esc(h)}">Ver contenido</button><button class="btn downloadStory" data-act="saveStory" data-id="${esc(h)}" aria-label="Descargar contenido de @${esc(h)}" title="Descargar archivo">${icon('save',17)}<span>Descargar</span></button></div></div>`;
+ <button class="btn primary" data-view="ig" data-name="${esc(h)}">Ver contenido</button><button class="btn downloadStory" data-act="saveStory" data-id="${esc(h)}" aria-label="Descargar contenido de @${esc(h)}" title="Descargar archivo">${icon('save',17)}<span>Descargar</span></button></div></div>`;
 }
 /**
  * Construye la lista de favoritos y el mensaje sobre dónde se guardan.
@@ -347,9 +347,9 @@ function storyRow(h){
 function favoriteList(){
  if(mode==='off')return '<button class="btn" data-act="manage">Elegir cuenta para guardar favoritos</button>';
  const list=savedStories();
- return `<div class="heading"><h2>Favoritos <small>${num(list.length)}</small></h2></div>
+ return `<div class="heading"><h2>Cuentas guardadas <span class="count">${num(list.length)}</span></h2></div>
  ${list.length?list.map(storyRow).join(''):`<p class="emptyStars">${icon('favorite',18)} Busca una cuenta y toca la estrella para guardarla aquí.</p>`}
- <small>${localServer?'Favoritos guardados en este equipo.':remember?'Favoritos guardados en este navegador.':'Se perderán al recargar.'} Instagram envía los avisos de las cuentas que sigues. Actívalos desde «Avisos» en cada perfil.</small>`;
+ ${localServer||remember?'':'<small>Los favoritos se perderán al recargar.</small>'}`;
 }
 /**
  * Alterna favoritos en la versión estática y sincroniza estrellas y listas visibles.
@@ -383,23 +383,6 @@ function storyAlerts(h){
  <a class="btn primary wide" target="_blank" rel="noopener noreferrer" href="https://www.instagram.com/${encodeURIComponent(h)}/">Abrir perfil en Instagram ${icon('up',16)}</a>
  <p class="noticeNote">Instagram envía los avisos. Pulso no puede comprobar si están activos. Abrir la historia en Instagram puede registrar tu visualización.</p>
  <a class="privacy-link" target="_blank" rel="noopener noreferrer" href="https://help.instagram.com/1687419104847502/">Ayuda de Instagram ↗</a>`);
-}
-/**
- * Construye el buscador de Instagram y explica las condiciones del visor externo integrado.
- */
-function stories(){
- return `<section class="storyHero">
- <div><div class="tag">${icon('hidden',18)} Sin iniciar sesión en Instagram</div>
- <h2>Instagram público</h2>
- <p>Busca un usuario o pega el enlace de su perfil para ver historias, destacadas, publicaciones y reels.</p>
- <form id="storyForm" autocomplete="off"><div>${icon('search',20)}<input name="user" aria-label="Usuario público de Instagram" placeholder="@usuario" required maxlength="250" autocapitalize="none" spellcheck="false"><button class="btn primary">Buscar ${icon('arrow',17)}</button></div><span role="alert" id="storyError"></span></form>
- <div id="storyResult" aria-live="polite"></div>
- <small>Al abrir el visor, PvGram recibe tu IP y el usuario consultado. No necesitas tu cuenta de Instagram. El anonimato no está garantizado. No ingreses contraseñas.</small></div>
- </section>
- <section id="favorites" aria-label="Favoritos de historias">${favoriteList()}</section>
- <div class="helpGrid">
- <section class="panel"><h2>${icon('insta',22)} Instagram Plus</h2><p>Si tienes la suscripción y aparece la opción, mantén pulsada una historia en la barra de Instagram y elige la vista previa. Abrirla normalmente puede registrar tu cuenta.</p><a target="_blank" rel="noreferrer noopener" href="https://about.fb.com/ltam/news/2026/06/presentamos-instagram-plus/">Ver la guía de Meta ↗</a></section>
- <section class="panel"><h2>${icon('shield',22)} Límites de privacidad</h2><p>El visor solo sirve para cuentas públicas. Las historias de cuentas privadas o de Mejores amigos quedan fuera. Usar otra cuenta de Instagram puede mostrar esa cuenta en la lista de espectadores.</p></section></div>`;
 }
 /**
  * Abre la herramienta de vista previa y descarga de un archivo directo autorizado.
