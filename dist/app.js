@@ -225,17 +225,20 @@ function history(){
  return `<section class="panel history"><h2>Registro diario</h2><div class="scroll"><table><thead><tr><th>Fecha</th><th>Seguidores</th><th>Ganados</th><th>Perdidos</th><th>Balance</th><th>Visitas</th>${mode==='mine'?'<th>Editar</th>':''}</tr></thead><tbody>${rows.slice().reverse().map(d=>`<tr><td>${fmt(d.date)}</td><td>${num(d.total)}</td><td>${num(d.gain)}</td><td>${num(d.loss)}</td><td>${signed(d.gain-d.loss)}</td><td>${num(d.visits)}</td>${mode==='mine'?`<td><button class="bare" aria-label="Editar ${fmt(d.date)}" data-act="daily" data-id="${d.date}">${icon('edit')}</button></td>`:''}</tr>`).join('')}</tbody></table></div></section>`;
 }
 /**
- * Abre el buscador de navegación. Sus entradas llevan a pantallas o acciones del panel.
+ * Busca perfiles por usuario exacto o enlace y ofrece también secciones y acciones del panel.
  */
 function searchPanel(){
- dialog('Buscar en Pulso',`<input id="query" placeholder="Buscar sección o acción…" aria-label="Buscar sección o acción" autocomplete="off" type="search"><div id="suggestions"></div>`);
+ dialog('Buscar en Pulso',`<input id="query" placeholder="@usuario, enlace o sección…" aria-label="Buscar perfil o sección" autocomplete="off" type="search"><div id="suggestions"></div>`);
  const entries=Object.entries(tabs).map(([k,[ic,title]])=>[title,ic,k]);
  if(mode!=='off')entries.push(['Dejaron de seguirte','loss','conexiones','lost'],['No te siguen de vuelta','oneway','conexiones','oneWay'],['Importar listas','add','','import'],['Resumen semanal','calendar','','weekly']);
  entries.push(['Favoritos de historias','favorite','historias'],['Alertas','bell','','alerts'],['Cuenta y privacidad','insta','','manage']);
  const normalize=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
  const input=$('#query');
  input.oninput=()=>{
-  $('#suggestions').innerHTML=entries.filter(([t])=>normalize(t).includes(normalize(input.value.trim()))).map(([title,ic,k,act])=>k?`<a href="#${k}" data-act="jump" data-id="${act||''}">${icon(ic)}${title}</a>`:`<button data-act="${act}">${icon(ic)}${title}</button>`).join('')||blank('Sin coincidencias');
+  // Admite nombres exactos o enlaces de perfil sin exigir guardarlos previamente.
+  const raw=input.value.trim(),ig=raw?username(raw):'',tt=raw?ttName(raw):'';
+  const profiles=[['Instagram',ig,'historias'],['TikTok',tt,'tiktok']].filter(([,name])=>name).map(([network,name,tab])=>`<a href="${location.pathname}?user=${encodeURIComponent(name)}#${tab}">${icon('people')}Ver @${esc(name)} en ${network}</a>`).join('');
+  $('#suggestions').innerHTML=profiles+entries.filter(([t])=>normalize(t).includes(normalize(input.value.trim()))).map(([title,ic,k,act])=>k?`<a href="#${k}" data-act="jump" data-id="${act||''}">${icon(ic)}${title}</a>`:`<button data-act="${act}">${icon(ic)}${title}</button>`).join('')||blank('Escribe un @usuario, enlace de perfil o nombre de sección.');
  };
  input.onkeydown=e=>{if(e.key==='Enter')$('#suggestions a, #suggestions button')?.click()};
  input.oninput();input.focus();

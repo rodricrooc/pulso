@@ -174,6 +174,29 @@ function Compare() {
  * Componente principal de la página. Decide entre Favoritos y Comparar sin cambiar de ruta.
  * Los enlaces a Resumen e Historias llevan al panel conservado durante la migración.
  */
+
+/**
+ * Busca un usuario exacto sin tener que guardarlo como favorito.
+ * La pantalla de destino valida y normaliza la entrada según la red seleccionada.
+ */
+function ProfileSearch() {
+  const [network, setNetwork] = useState('instagram')
+  return <section className="card profileSearch" aria-label="Buscar perfiles">
+    <h2>Buscar perfiles</h2>
+    <form className="add" onSubmit={event => {
+      event.preventDefault()
+      window.location.assign(profile(network, event.currentTarget.elements.profile.value.trim()))
+    }}>
+      <label>Buscar en<select value={network} onChange={event => setNetwork(event.target.value)}>
+        {Object.entries(networks).map(([value, title]) => <option key={value} value={value}>{title}</option>)}
+      </select></label>
+      <label>Usuario o enlace del perfil<input name="profile" required maxLength={500} placeholder="@usuario o enlace de perfil" autoCapitalize="none" spellCheck={false}/></label>
+      <button className="primary"><Search/> Buscar perfil</button>
+    </form>
+    <small>Busca por usuario exacto. El contenido público depende de la disponibilidad del visor.</small>
+  </section>
+}
+
 export default function Home() {
   const [compare, setCompare] = useState(false)
   return <>
@@ -192,7 +215,7 @@ export default function Home() {
         <h1>{compare ? 'Comparar seguidores' : 'Mis favoritos'}</h1>
         <p>{compare ? 'Descubre qué cambió entre dos listas de Instagram.' : 'Instagram y TikTok en una sola lista.'}</p>
       </div>
-      {compare ? <Compare/> : <Favorites/>}
+      {compare ? <Compare/> : <><ProfileSearch/><Favorites/></>}
     </main>
   </>
 }

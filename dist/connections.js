@@ -456,7 +456,7 @@ function saveStory(h){
  };
 }
 /**
- * Normaliza una búsqueda y muestra controles para esa cuenta o enfoca su favorito existente.
+ * Normaliza una búsqueda y muestra controles de la cuenta aunque ya esté en favoritos.
  * No inicia sesión ni solicita contenido al proveedor automáticamente.
  */
 function storySearch(form){
@@ -464,12 +464,6 @@ function storySearch(form){
  out.innerHTML='';error.textContent='';
  if(!h||['stories','p','reel','explore','accounts','direct','reels'].includes(h)){
   error.textContent='Escribe un usuario válido o pega un enlace de perfil de Instagram.';return;
- }
- if(savedStories().includes(h)){
-  out.textContent='Ya está en favoritos.';
-  const favorite=Array.from($('#favorites').querySelectorAll('.favorite')).find(el=>el.dataset.id===h);
-  favorite?.closest('.storyRow').querySelector('[data-act="storyAlerts"]').focus();
-  return;
  }
  out.innerHTML=storyRow(h);
 }
