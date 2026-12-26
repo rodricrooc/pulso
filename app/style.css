@@ -1,0 +1,88 @@
+/* Fuente local y reglas generales de tamaño, color y tipografía. */
+@font-face{font-family:DM;src:url('/panel/DM.ttf');font-weight:100 1000;font-display:swap}
+*{box-sizing:border-box}
+:root{color-scheme:dark;--text:#f5f5f5;--muted:#aaa;--line:#2b2b2b;--card:#171717}
+body{background:#0d0d0d;color:var(--text);font:15px DM,system-ui,sans-serif;margin:0}
+a,button{display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:inherit;cursor:pointer;font:inherit}
+button{border:0;background:none;padding:0}
+button:disabled{opacity:.6;cursor:wait}
+button:hover,a:hover{color:white}
+svg{width:17px;height:17px;flex-shrink:0}
+/* Navegación y portada. Los puntos decorativos no representan datos. */
+header{border-bottom:1px solid #222;background:#101010}
+nav,main{max-width:1060px;width:92%;margin:auto}
+nav,.tools,.tabs,article,.undo{display:flex;align-items:center;gap:12px}
+nav{min-height:78px;color:var(--muted)}
+nav>*{padding:10px 14px;border-radius:10px}
+.brand{font-size:24px;font-weight:680;letter-spacing:-1px;color:white;margin-right:auto;padding-left:0}
+[aria-pressed=true],nav>*:hover:not(.brand),.tabs button:hover{color:white;background:#242424}
+.intro{position:relative;isolation:isolate;overflow:hidden;padding:60px 0 32px}
+.intro small{display:flex;align-items:center;gap:7px;font-size:13px;color:#9ad8c5}
+.intro small svg{background:#17342b;border-radius:50%;padding:2px}
+.dots{position:absolute;right:0;top:15px;width:44%;height:100%;opacity:.66;z-index:-1;mask-image:linear-gradient(90deg,transparent,black 54%)}
+.dots i{position:relative;display:block;width:96%;height:6px;background:radial-gradient(circle,#aaa 1px,transparent 1.2px) 0 0 / 7px 6px}
+h1{font-size:clamp(36px,5vw,54px);letter-spacing:-.055em;font-weight:550;margin:10px 0 4px}
+h2{font-size:18px;font-weight:550;letter-spacing:-.03em;margin:10px 0}
+p,small,footer{color:var(--muted);line-height:1.55}
+.intro p,.empty p{margin:0}
+/* Tarjetas, formularios y tablas de resultados comparten bordes y espacios. */
+.card{background:var(--card);border:1px solid #252525;border-radius:18px;padding:24px}
+.add,fieldset,.results{display:grid;gap:16px;align-items:end;grid-template-columns:1fr 2fr auto}
+label{display:grid;gap:8px;color:#ccc;font-size:14px;min-width:0}
+input,select,textarea,.primary{min-width:0;width:100%;border:1px solid #333;background:#101010;border-radius:10px;height:46px;padding:0 14px;font:inherit;color:var(--text)}
+textarea{resize:vertical;height:140px;padding:12px}
+.primary{border:none;background:#eee;color:#111;font-weight:650;justify-content:center;padding:0 24px;width:auto}
+.primary:hover{color:black;background:white}
+:focus-visible{outline:2px solid #92d4be;outline-offset:2px}
+/* Búsqueda y filtros de red. Las cuentas permanecen en el estado de React. */
+.tools{margin:36px 0 16px;justify-content:space-between}
+.tabs{gap:4px}
+.tabs button{padding:9px 12px;color:#bbb;font-size:14px;border-radius:9px}
+.tabs span{font-size:12px;color:#999}
+.tabs button[aria-pressed=true]{color:white}
+.search{position:relative;width:240px}
+.search input{padding-left:36px;height:40px}
+.search svg{position:absolute;top:11px;left:12px;color:#aaa}
+/* Lista de favoritos y su estado vacío. Los enlaces conducen al panel de la red. */
+.list{padding:0 24px}
+.empty{text-align:center;padding:60px 12px}
+.empty svg{padding:12px;width:46px;height:46px;border-radius:50%;background:#252525;color:#d1d1d1}
+article{padding:18px 0}
+article+article{border-top:1px solid var(--line)}
+.avatar{display:grid;place-items:center;border-radius:50%;width:42px;height:42px;background:#303030;font-size:18px;flex-shrink:0}
+.name{margin-right:auto;overflow-wrap:anywhere;min-width:0}
+.name small{display:block}
+.view,.remove,.undo{font-size:14px;color:#ccc;flex-shrink:0}
+.remove{padding:10px}
+.remove:hover,[role=alert]{color:#ff928a}
+.undo{margin-top:14px;flex-wrap:wrap}
+.undo button{color:white;text-decoration:underline}
+fieldset,.results{grid-template-columns:repeat(3,1fr);border:none;margin:0;padding:0;min-width:0;align-items:start}
+.results a{display:flex;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.compare .tools{margin:16px 0 0}
+footer{padding:18px 0 50px;font-size:13px}
+/* En pantallas pequeñas apila formularios y adapta la navegación. */
+@media(max-width:760px){
+ nav{flex-wrap:wrap;gap:4px;justify-content:space-between;padding:8px 0 12px}
+ nav>*{padding:8px 6px;gap:4px;font-size:13px}
+ .brand{width:100%;font-size:22px}
+ nav>*:not(.brand){flex-direction:column}
+ .intro{padding:34px 0 24px}
+ .dots{width:36%;opacity:.26}
+ .add,fieldset,.results{grid-template-columns:1fr}
+ .card{padding:16px}
+ .list{padding:0 14px}
+ .tools{align-items:stretch;flex-direction:column;margin:22px 0 12px}
+ .search{width:100%}
+ .tabs{justify-content:space-between}
+ .tabs button{padding:9px 6px;font-size:13px;gap:5px}
+ .avatar{display:none}
+ article{gap:6px}
+ .empty{padding:36px 0}
+}
+/* Anima solo cuando el usuario no ha pedido reducir el movimiento. */
+@media(prefers-reduced-motion:no-preference){
+ button,a{transition:background .18s,color .18s}
+ .card,article{animation:enter .32s ease-out}
+ @keyframes enter{from{opacity:0;transform:translateY(6px)}}
+}

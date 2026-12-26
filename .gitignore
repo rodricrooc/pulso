@@ -1,0 +1,11 @@
+.venv/
+.next/
+node_modules/
+__pycache__/
+*.sqlite3*
+.env*
+*.log
+# Excluye metadatos de publicación privada e instrucciones locales.
+.openai/
+AGENTS.md
+CLAUDE.md
